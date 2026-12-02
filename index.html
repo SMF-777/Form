@@ -45,11 +45,11 @@ nav button.on{color:var(--acc)}
 ul{padding-left:20px;margin:6px 0}
 .big{font-size:30px;font-weight:700;letter-spacing:-.02em}
 svg{width:100%;height:auto;display:block}
-#tm{font-weight:700;color:var(--acc)}
+.xi{border-top:1px solid var(--line)}.xb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:none;border:0;padding:10px 2px;min-height:48px}#pk{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;padding-top:env(safe-area-inset-top,0px)}#rt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--on);padding:6px 6px 6px 16px;border-radius:14px;z-index:9;display:none;align-items:center;gap:8px;font-weight:700}#rt button{background:none;border:0;color:var(--on);min-height:32px;padding:4px 10px}
 #ts{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;display:none;max-width:90%}
 </style></head><body>
-<main id="app"></main><div id="ts" role="status"></div>
-<nav><button data-t="dz" onclick="go('dz')">Dziś</button><button data-t="tr" onclick="go('tr')">Trening</button><button data-t="pg" onclick="go('pg')">Postęp</button></nav>
+<main id="app"></main><div id="ts" role="status"></div><div id="pk"></div><div id="rt"><span id="tm"></span><button onclick="stopR()" aria-label="Zamknij timer">×</button></div>
+<nav><button data-t="dz" onclick="go('dz')">Dziś</button><button data-t="tr" onclick="go('tr')">Trening</button><button data-t="lb" onclick="go('lb')">Ćwiczenia</button><button data-t="pg" onclick="go('pg')">Postęp</button></nav>
 <script>
 const $=s=>document.querySelector(s);
 let S;try{S=JSON.parse(localStorage.getItem('fit1'))}catch(e){}
@@ -72,29 +72,29 @@ LA:{e:[['Ściąganie drążka wyciągu do klatki (paski)',4,'8-10','Plecy'],['Wi
 PB:{e:[['Wyciskanie hantli na ławce płaskiej',4,'8-10','Klatka'],['Wyciskanie hantli na skosie dodatnim',3,'10-12','Klatka'],['Rozpiętki na wyciągach',3,'12-15','Klatka'],['Wznosy bokiem na wyciągu',3,'12-15','Barki'],['Prostowanie nóg na maszynie',3,'12-15','Nogi'],['Prostowanie nad głową na wyciągu',3,'10-12','Triceps'],['Unoszenie nóg leżąc',3,'10-12','Brzuch']]},
 LB:{e:[['Wiosłowanie hantlem jednorącz (paski)',4,'10-12','Plecy'],['Ściąganie drążka wyciągu do klatki (paski)',3,'10-12','Plecy'],['Uginanie nóg leżąc',3,'10-12','Nogi'],['Odwrotne rozpiętki hantlami',3,'12-15','Barki'],['Uginanie hantli naprzemiennie',3,'8-10','Biceps'],['Zwis na drążku (sekundy wpisz w powt.)',3,'20-40','Plecy'],['Allahy na wyciągu',3,'12-15','Brzuch']]}};
 const DN={PA:'Push A – klatka, barki, triceps, uda (przód)',LA:'Pull A – plecy, tył barków, biceps, uda (tył)',PB:'Push B – klatka, barki, triceps, uda (przód)',LB:'Pull B – plecy, tył barków, biceps, uda (tył)',R:'Dzień wolny'},SH={PA:'Push A',LA:'Pull A',PB:'Push B',LB:'Pull B',R:'Wolne'},DEF=['PA','LA','R','PB','LB','R','R'],AB=['pon','wto','śro','czw','pią','sob','nie'];
-const DD={PA:'Ciężki dzień pchania: zaczynasz od sztangi, kiedy masz najwięcej siły. Przód uda robisz w środku, a brzuch na końcu.',LA:'Ciężki dzień przyciągania: plecy na początku, potem tył uda, tył barków i biceps. Gdy chwyt puszcza, zakładaj paski.',PB:'Objętościowy dzień pchania: więcej powtórzeń, hantle i rozpiętki. Cel to pełna, wyeksponowana klatka i szersze barki.',LB:'Objętościowy dzień przyciągania: wiosłowanie, tył uda, tył barków i biceps. Zwis na drążku wzmacnia chwyt.',R:'Dzień regeneracji: lekki spacer i rozciąganie. Wtedy rośnie siła, więc to też część planu.'};
+const DD={PA:'Ciężki dzień pchania: zaczynasz od sztangi, kiedy masz najwięcej siły. Przód uda robisz w środku, a brzuch na końcu.',LA:'Ciężki dzień przyciągania: plecy na początku, potem tył uda, tył barków i biceps. Gdy chwyt puszcza, zakładaj paski.',PB:'Objętościowy dzień pchania: więcej powtórzeń, hantle i rozpiętki. Cel to pełna, wyeksponowana klatka i szersze barki.',LB:'Objętościowy dzień przyciągania: wiosłowanie, tył uda, tył barków i biceps. Zwis na drążku wzmacnia chwyt.',R:'Dzień regeneracji: bez ćwiczeń siłowych, ale zrób cardio min. 30 min w spokojnym tempie i krótkie rozciąganie.'};
 const IC={P:'<path d="M12 19V5M5 12l7-7 7 7"/>',L:'<path d="M12 5v14M5 12l7 7 7-7"/>',R:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>'},ic=k=>`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k[0]]}</svg>`;
 const GR=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch'];
 const pl=d=>S.ov[d]||DEF[wd(d)],hd=d=>S.ses.some(s=>s.d===d);
 let tab='dz',tm,sd=TD(),vm=TD().slice(0,8)+'01';
-function mig(){S.ov=S.ov||{};S.sk=S.sk||{};S.v=S.v||1;
+function mig(){S.ov=S.ov||{};S.dx=S.dx||{};S.tpl=S.tpl||{};S.sk=S.sk||{};S.v=S.v||1;
 if(S.v<2){S.ses.forEach(s=>{const e={};Object.keys(s.ex||{}).forEach(i=>{const n=WK[s.k]&&WK[s.k].e[i];if(n)e[n[0]]=s.ex[i]});if(Object.keys(e).length)s.ex=e});S.v=2}
 if(S.v<3){Object.keys(S.ov).forEach(k=>{if(S.ov[k]==='K')S.ov[k]='R'});S.ses.forEach(s=>{if(s.k==='K'){s.k='R';s.c=s.c||30}});S.v=3}
 if(S.v<4){const M={A:'PA',B:'LA',C:'PB',D:'LB'};Object.keys(S.ov).forEach(k=>{if(M[S.ov[k]])S.ov[k]=M[S.ov[k]]});S.ses.forEach(s=>{if(M[s.k])s.k=M[s.k]});S.v=4}
 S.ses.forEach(s=>{s.ex=s.ex||{}});S.ses.sort((a,b)=>a.d<b.d?-1:1);save()}
 mig();
 function ok(){return ![...document.querySelectorAll('.set input,#cm')].some(i=>i.value!==i.defaultValue)||confirm('Masz niezapisane dane. Porzucić?')}
-function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},2200)}
+function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},3200)}
 function pick(d,sc){if(!ok())return;sd=d;vm=d.slice(0,8)+'01';R();if(sc)$('#det').scrollIntoView({behavior:'smooth',block:'start'})}
 function mvm(n){if(!ok())return;vm=mAdd(vm,n);R()}
 function setK(x){if(!ok())return;S.ov[sd]=x;save();R()}
 function skp(){S.sk[sd]=1;save();toast('Pominięto trening');R()}
 function usk(){delete S.sk[sd];save();R()}
 function mv(t){if(!ok())return;const k=pl(sd);S.ov[sd]=pl(t);S.ov[t]=k;delete S.sk[sd];save();toast('Przeniesiono: '+SH[k]);sd=t;vm=t.slice(0,8)+'01';R()}
-function rest(s){clearInterval(tm);let t=s;$('#tm').textContent=t;tm=setInterval(()=>{t--;const e=$('#tm');if(!e){clearInterval(tm);return}e.textContent=t>0?t:'Gotowe';if(t<=0){clearInterval(tm);try{navigator.vibrate&&navigator.vibrate(300)}catch(x){}}},1000)}
 function saveS(k){const ex={};document.querySelectorAll('.set').forEach(r=>{const a=r.querySelectorAll('input');if(a[0].value===''&&a[1].value==='')return;(ex[r.dataset.n]=ex[r.dataset.n]||[]).push([+a[0].value||0,+a[1].value||0])});
 const c=+$('#cm').value||0;if(!Object.keys(ex).length&&!c){toast('Wpisz serie lub minuty cardio.');return}
-S.ses=S.ses.filter(s=>!(s.d===sd&&s.k===k));S.ses.push({d:sd,k,ex,c});S.ses.sort((a,b)=>a.d<b.d?-1:1);delete S.sk[sd];save();clearInterval(tm);toast('Zapisano. Dobra robota!');R()}
+const old=S.ses.filter(s=>!(s.d===sd&&s.k===k)),prs=Object.keys(ex).filter(n=>{const p=Math.max(0,...old.map(s=>s.ex[n]?ev(s.ex[n]):0));return p>0&&ev(ex[n])>p+.01});
+S.ses=old;S.ses.push({d:sd,k,ex,c});S.ses.sort((a,b)=>a.d<b.d?-1:1);delete S.sk[sd];save();stopR();toast(prs.length?'Nowy rekord: '+prs[0]+(prs.length>1?' i '+(prs.length-1)+' więcej':''):'Zapisano. Dobra robota!');R()}
 function addW(){const f=id=>parseFloat(($(id).value||'').replace(',','.'));const w=f('#pw');if(!(w>40&&w<250)){toast('Wpisz wagę w kg, np. 99,4');return}
 const r={d:TD(),w,f:f('#pf')||null,m:f('#pm')||null,t:f('#pt')||null};S.w=S.w.filter(x=>x.d!==r.d);S.w.push(r);S.w.sort((a,b)=>a.d<b.d?-1:1);save();toast('Zapisano pomiar');R()}
 function ex(){const t=$('#bk');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}toast('Kopia gotowa do wklejenia w notatki')}
@@ -102,9 +102,90 @@ function im(){try{const o=JSON.parse($('#bk').value);if(!o.log||!o.w||!o.ses)thr
 function lc(p){if(!p.length)return'<p class="mut">Brak danych. Wykres pojawi się po pierwszym zapisie.</p>';const W=320,H=130,v=p.map(q=>q[1]),a=Math.min(...v),b=Math.max(...v),pd=(b-a)*.15||1,lo=a-pd,hi=b+pd,X=i=>34+(p.length>1?i/(p.length-1):.5)*(W-46),Y=y=>8+(hi-y)/(hi-lo)*(H-30);
 return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}"/>${v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3.5" fill="var(--acc)"/>`).join('')}<text x="2" y="${Y(b)+4}" font-size="10" fill="var(--mut)">${b.toFixed(1)}</text><text x="2" y="${Y(a)+4}" font-size="10" fill="var(--mut)">${a.toFixed(1)}</text><text x="34" y="${H-4}" font-size="10" fill="var(--mut)">${p[0][0]}</text><text x="${W-12}" y="${H-4}" font-size="10" text-anchor="end" fill="var(--mut)">${p[p.length-1][0]}</text></svg>`}
 const e1=x=>x[1]>0?(x[0]>0?x[0]*(1+x[1]/30):x[1]):0,ev=a=>Math.max(0,...a.map(e1)),bs=a=>{const m=a.reduce((p,x)=>e1(x)>e1(p)?x:p,[0,0]);return e1(m)?(m[0]>0?m[0]+' kg × '+m[1]:m[1]+' powt.'):''};
-function gs(g){const ns=[];Object.values(WK).forEach(w=>w.e.forEach(x=>{if(x[3]===g)ns.push(x[0])}));const base={},last={},pts=[];
+function gs(g){const ns=[];LIB.forEach(x=>{if(x[1]===g)ns.push(x[0])});const base={},last={},pts=[];
 S.ses.forEach(s=>{const r=[];ns.forEach(n=>{const e=s.ex[n]?ev(s.ex[n]):0;if(e>0){if(!base[n])base[n]=[e,bs(s.ex[n])];r.push(e/base[n][0]);last[n]=[e,bs(s.ex[n])]}});if(r.length)pts.push([lbl(s.d),r.reduce((a,b)=>a+b,0)/r.length*100])});
 return{pts,base,last,ns}}
+const EQ={S:'Sztanga',H:'Hantle',W:'Wyciąg',M:'Maszyna',C:'Masa ciała'};
+const LIB=`Wyciskanie sztangi na ławce płaskiej|Klatka|S|Łopatki ściągnięte, stopy w podłożu. Opuść sztangę do dolnej klatki i wypchnij pionowo.
+Wyciskanie hantli na ławce płaskiej|Klatka|H|Większy zakres niż ze sztangą. Łokcie ok. 45° od tułowia.
+Wyciskanie hantli na skosie dodatnim|Klatka|H|Ławka 30° akcentuje górną klatkę. Opuszczaj powoli, bez odbijania.
+Wyciskanie sztangi na skosie dodatnim|Klatka|S|Ławka 30°, sztanga schodzi do górnej części klatki.
+Wyciskanie na maszynie (chest press)|Klatka|M|Bezpieczne bez asekuracji. Uchwyty na wysokości środka klatki.
+Rozpiętki na wyciągach|Klatka|W|Łokcie lekko ugięte, ręce prowadzisz łukiem jak do objęcia.
+Rozpiętki na maszynie (pec deck)|Klatka|M|Łokcie na wysokości barków, plecy przy oparciu.
+Pompki|Klatka|C|Ciało w jednej linii, łokcie ok. 45°. Schodź do klatki.
+Dipy na poręczach|Klatka|C|Tułów pochylony akcentuje klatkę. Schodź do kąta 90° w łokciach.
+Podciąganie nachwytem|Plecy|C|Zacznij z pełnego zwisu, łokcie w dół i do boków. Gdy za trudno, użyj gumy lub maszyny.
+Podciąganie podchwytem (chin-up)|Plecy|C|Chwyt na szerokość barków, mocniej pracuje biceps.
+Ściąganie drążka wyciągu do klatki (paski)|Plecy|W|Ściągaj do górnej klatki, łopatki w dół. Paski pomagają przy słabym chwycie.
+Ściąganie wąskim uchwytem|Plecy|W|Chwyt neutralny, ściągaj blisko tułowia. Dobre na środek pleców.
+Ściąganie na maszynie (lat pulldown)|Plecy|M|Prowadź łokcie w dół, nie szarp tułowiem.
+Wiosłowanie na wyciągu siedząc (paski)|Plecy|W|Plecy proste, ciągnij do brzucha i ściągnij łopatki.
+Wiosłowanie hantlem jednorącz (paski)|Plecy|H|Oparcie ręką i kolanem na ławce. Łokieć ciągnij do biodra.
+Wiosłowanie sztangą w opadzie|Plecy|S|Tułów prawie równolegle do podłogi, plecy proste, ciągnij do pępka.
+Wiosłowanie na maszynie z oparciem|Plecy|M|Pierś na oparciu odciąża dolne plecy i chwyt.
+Martwy ciąg|Plecy|S|Sztanga blisko nóg, plecy proste. Ćwiczenie techniczne, zacznij od lekkiego ciężaru.
+Zwis na drążku (sekundy wpisz w powt.)|Plecy|C|Zwis na prostych rękach buduje chwyt. Wpisz czas w sekundach.
+Wyciskanie hantli nad głową siedząc|Barki|H|Plecy oparte, hantle pionowo w górę. Nie wyginaj lędźwi.
+Wyciskanie sztangi nad głową|Barki|S|Stojąc, brzuch i pośladki napięte, sztanga blisko twarzy.
+Wyciskanie na maszynie (barki)|Barki|M|Stabilna alternatywa dla hantli. Uchwyty na wysokości barków.
+Wznosy hantli bokiem|Barki|H|Łokcie lekko ugięte, unoś do wysokości barków, bez bujania.
+Wznosy bokiem na wyciągu|Barki|W|Stały opór na całym zakresie ruchu.
+Odwrotne rozpiętki hantlami|Barki|H|Pochylony, rozwódź ramiona na boki. Buduje tył barku.
+Odwrotne rozpiętki na maszynie|Barki|M|Pierś na oparciu, rozwódź ręce do tyłu. Łatwiejsza technika niż z hantlami.
+Face pull na wyciągu|Barki|W|Linka do czoła, łokcie wysoko. Chroni barki i buduje tył barku.
+Uginanie ramion ze sztangą|Biceps|S|Łokcie przy tułowiu, bez bujania, powolne opuszczanie.
+Uginanie hantli naprzemiennie|Biceps|H|Obrót nadgarstka w górę przy uginaniu, pełny zakres.
+Uginanie młotkowe hantlami|Biceps|H|Chwyt neutralny. Pracuje też przedramię i wzmacnia chwyt.
+Uginanie na wyciągu dolnym|Biceps|W|Stały opór, łokcie nieruchomo przy tułowiu.
+Uginanie hantli na ławce skośnej|Biceps|H|Ręce za tułowiem mocno rozciągają biceps. Lekkie hantle.
+Prostowanie ramion na wyciągu|Triceps|W|Łokcie przy tułowiu, prostuj do pełnego wyprostu.
+Prostowanie nad głową na wyciągu|Triceps|W|Linka za głową, prostuj ręce do przodu. Mocno rozciąga triceps.
+Wyciskanie sztangi wąskim chwytem|Triceps|S|Chwyt na szerokość barków, łokcie blisko tułowia.
+Wyciskanie francuskie|Triceps|S|Leżąc, opuszczaj sztangę do czoła pracą samych łokci.
+Dipy na maszynie|Triceps|M|Maszyna odciąża ciężar ciała. Łokcie blisko tułowia.
+Przysiad ze sztangą|Nogi|S|Kolana w linii stóp, schodź do poziomu ud. Zacznij od lekkiego ciężaru.
+Przysiad z hantlem lub suwnica|Nogi|H|Hantel przy klatce lub suwnica, pięty w podłożu. Łatwiejsze niż sztanga.
+Wypychanie nóg na suwnicy|Nogi|M|Plecy oparte, stopy na szerokość barków, nie blokuj kolan.
+Przysiad hack na maszynie|Nogi|M|Plecy oparte, duży akcent na przód uda.
+Wykroki z hantlami|Nogi|H|Krok do przodu, tylne kolano w dół, tułów prosto.
+Przysiad bułgarski|Nogi|H|Tylna noga na ławce, schodź pionowo. Mocny bodziec na uda i pośladki.
+Rumuński martwy ciąg hantlami (paski)|Nogi|H|Biodra do tyłu, plecy proste, czuj tył uda.
+Rumuński martwy ciąg ze sztangą|Nogi|S|Sztanga ślizga się po udach, schodź do rozciągnięcia, nie niżej.
+Hip thrust|Nogi|S|Łopatki na ławce, sztanga na biodrach, na górze napnij pośladki.
+Prostowanie nóg na maszynie|Nogi|M|Izoluje przód uda. Opuszczaj spokojnie.
+Uginanie nóg leżąc|Nogi|M|Biodra przy ławce, uginaj do pełnego zgięcia. Tył uda.
+Uginanie nóg siedząc|Nogi|M|Kolana w osi maszyny, spokojne tempo.
+Odwodzenie nóg na maszynie|Nogi|M|Pracują pośladki środkowe i boczne.
+Wspięcia na palce stojąc|Nogi|M|Pełny zakres, rozciągnij łydkę na dole.
+Wspięcia na palce siedząc|Nogi|M|Akcent na głębszy mięsień łydki, pauza na górze.
+Allahy na wyciągu|Brzuch|W|Klęcząc, zginaj tułów, łokcie do kolan. Ruch z brzucha, nie z bioder.
+Unoszenie nóg leżąc|Brzuch|C|Plecy przy podłodze, nogi w górę i powoli w dół.
+Unoszenie nóg w zwisie|Brzuch|C|Unoś kolana lub proste nogi, bez bujania.
+Spięcia brzucha na maszynie|Brzuch|M|Zginaj tułów brzuchem, nie ręką. Wydech przy skurczu.
+Plank (sekundy wpisz w powt.)|Brzuch|C|Podpór na przedramionach, ciało w linii. Wpisz czas w sekundach.
+Pallof press|Brzuch|W|Bokiem do wyciągu, wypychaj ręce i nie daj się skręcić.`.split('\n').map(l=>l.split('|')),EG={};LIB.forEach(x=>EG[x[0]]=x[1]);
+let fg='',fe='',fq='',pm=null,xo='';
+const exs=(k,d)=>S.dx[d]||S.tpl[k]||WK[k].e,rs=()=>S.rs||90,rg=n=>/sekundy/.test(n)?'30-45':EG[n]==='Brzuch'?'12-15':'8-12';
+function ed(f){if(!ok())return;const l=exs(pl(sd),sd).map(x=>x.slice());f(l);S.dx[sd]=l;save();R()}
+const rm=i=>ed(l=>{l.splice(i,1)}),ss=(i,n)=>ed(l=>{l[i][1]=Math.max(1,Math.min(8,l[i][1]+n))});
+function tplS(){S.tpl[pl(sd)]=exs(pl(sd),sd).map(x=>x.slice());save();toast('Zapisano jako szablon: '+SH[pl(sd)])}
+function tplR(){if(!ok())return;delete S.dx[sd];save();R()}
+function opn(t,i){if(!ok())return;pm={t,i};fg=t==='sw'?EG[exs(pl(sd),sd)[i][0]]||'':'';fe='';fq='';R()}
+function cls(){pm=null;R()}
+function pickX(n){const t=pm;pm=null;if(t.t==='sw')ed(l=>{l[t.i][0]=n});else ed(l=>{l.push([n,3,rg(n)])})}
+function tx(n){xo=xo===n?'':n;$('#xl').innerHTML=xlist()}
+function xd(n){const p=[];S.ses.forEach(s=>{const a=s.ex[n];if(a&&ev(a)>0)p.push([lbl(s.d),ev(a),bs(a)])});const e=LIB.find(y=>y[0]===n)[2],sim=LIB.filter(x=>x[1]===EG[n]&&x[2]!==e&&x[0]!==n).slice(0,3).map(x=>x[0]);
+return `<div class="card" style="margin:6px 0">${p.length?`<p>Rekord (szac. 1RM): <b>${Math.max(...p.map(q=>q[1])).toFixed(1)}</b>. Ostatnio: ${p[p.length-1][2]}.</p>${lc(p.map(q=>[q[0],q[1]]))}`:'<p class="mut">Jeszcze nie robiłeś tego ćwiczenia.</p>'}<p class="mut">Podobne, gdy stanowisko jest zajęte: ${sim.join(', ')||'brak'}.</p></div>`}
+function xlist(){const q=fq.toLowerCase();return LIB.filter(x=>(!fg||x[1]===fg)&&(!fe||x[2]===fe)&&(!q||x[0].toLowerCase().includes(q))).map(x=>{const o=xo===x[0]&&!pm;
+return `<div class="xi"><button class="xb" onclick="${pm?'pickX':'tx'}(this.dataset.n)" data-n="${x[0]}"><b>${x[0]}</b><span class="mut">${x[1]}, ${EQ[x[2]]}</span></button>${pm||o?`<div class="mut" style="padding:0 2px 8px">${x[3]}</div>`:''}${o?xd(x[0]):''}</div>`}).join('')||'<p class="mut">Brak wyników.</p>'}
+function xf(){const b=(on,t,f)=>`<button class="${on?'on':''}" style="flex:none;padding:6px 10px;min-height:36px" onclick="${f};R()">${t}</button>`;
+return `<input type="search" placeholder="Szukaj ćwiczenia" value="${fq}" oninput="fq=this.value;$('#xl').innerHTML=xlist()"><div class="row" style="margin:8px 0">${['',...GR].map(g=>b(fg===g,g||'Wszystkie',`fg='${g}'`)).join('')}</div><div class="row" style="margin-bottom:8px">${[['','Każdy sprzęt'],...Object.entries(EQ)].map(([k,v])=>b(fe===k,v,`fe='${k}'`)).join('')}</div><div id="xl">${xlist()}</div>`}
+const vLb=()=>`<h1>Ćwiczenia</h1><p class="mut">Baza ćwiczeń z opisem techniki. Dotknij ćwiczenia, aby zobaczyć swój rekord i wykres.</p>${xf()}`,
+pkH=()=>`<div style="max-width:560px;margin:0 auto;padding:16px 14px 40px"><div class="row" style="margin-bottom:10px"><h1 style="flex:3;margin:0">Wybierz ćwiczenie</h1><button onclick="cls()" style="flex:none">Zamknij</button></div>${xf()}</div>`;
+function rest(s){clearInterval(tm);let t=s;const e=$('#rt'),u=()=>{$('#tm').textContent='Przerwa '+Math.floor(t/60)+':'+pad(t%60)};e.style.display='flex';u();tm=setInterval(()=>{t--;if(t<=0){clearInterval(tm);$('#tm').textContent='Przerwa skończona';try{navigator.vibrate&&navigator.vibrate(300)}catch(x){}setTimeout(()=>{e.style.display='none'},4000);return}u()},1000)}
+function stopR(){clearInterval(tm);$('#rt').style.display='none'}
+function au(i){const a=i.parentNode.querySelectorAll('input');if(a[0].value!==''&&a[1].value!=='')rest(rs())}
 function cal(){const f=mon(vm),mm=vm.slice(0,7);let h=AB.map(x=>`<div class="h">${x}</div>`).join('');
 for(let i=0;i<42;i++){const d=add(f,i),k=pl(d),q=hd(d)?'d':S.sk[d]?'x':(d<TD()&&k!=='R'?'w':'');
 h+=`<button class="${d.slice(0,7)!==mm?'o ':''}${d===TD()?'t ':''}${d===sd?'s':''}" onclick="pick('${d}',1)" aria-label="${d}"><b>${+d.slice(8)}</b><small class="${k[0]==='P'?'u':k[0]==='L'?'v':'r'} ${q}">${ic(k)}${k==='R'?'':k[1]}</small></button>`}
@@ -118,20 +199,18 @@ return `<h1>${n<1?'Start 1 grudnia':'Dzień '+n}</h1>
 <button class="chk ${l.bd?'d':''}" onclick="tb()"><b>${l.bd?'✓':''}</b><span>Łóżko do ${bed()}</span></button></div>`}
 function vTr(){const k=pl(sd),dn=hd(sd),sk=S.sk[sd],w=WK[k],m=mon(sd),wn=Math.round((dt(m)-dt(mon(START)))/6048e5)+1,d1=add(sd,1),fd=d=>+d.slice(8)+'.'+d.slice(5,7);
 let nf='';for(let i=2;i<=7&&!nf;i++){const d=add(sd,i);if(pl(d)==='R'&&!hd(d))nf=d}
-const miss=[0,1,2,3,4,5,6].map(i=>add(m,i)).filter(d=>d<TD()&&pl(d)!=='R'&&!hd(d)).map(d=>AB[wd(d)]+' '+SH[pl(d)]);
 const lf=n=>{const s=[...S.ses].filter(s=>s.d<sd&&s.ex[n]&&s.ex[n].length).pop();return s&&s.ex[n]},cur=S.ses.find(s=>s.d===sd&&s.k===k);
 const stt=dn?'zrobione ✓':sk?'pominięty':sd<TD()&&k!=='R'?'zaległy':'zaplanowany';
-let h=cal()+(wn>0&&wn%5===0?'<div class="card"><b>Tydzień odciążenia.</b> Rób 2 serie zamiast 3 i zdejmij 10% ciężaru. Siła wróci wyższa.</div>':'')+(miss.length?`<p class="mut">Do nadrobienia w tym tygodniu: ${miss.join(', ')}.</p>`:'')
+let h=cal()+(wn>0&&wn%5===0?'<div class="card"><b>Tydzień odciążenia.</b> Rób 2 serie zamiast 3 i zdejmij 10% ciężaru. Siła wróci wyższa.</div>':'')
 +`<div class="card" id="det"><h2>${DN[k]}</h2><div class="mut">${dt(sd).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})}, ${stt}</div><p>${DD[k]}</p><div class="row">${Object.keys(DN).map(x=>`<button class="${x===k?'on':''}" onclick="setK('${x}')">${SH[x]}</button>`).join('')}</div>${w&&!dn?`<div class="row" style="margin-top:8px">${sk?'<button onclick="usk()">Cofnij pominięcie</button>':'<button onclick="skp()">Pomiń</button>'}<button onclick="mv('${d1}')">Na jutro</button>${nf?`<button onclick="mv('${nf}')">Na ${AB[wd(nf)]} ${fd(nf)}</button>`:''}</div>`:''}</div>`;
-if(!w)return h;
-h+=`<div class="card"><b>Rozgrzewka:</b> 5–8 min lekko na rowerze, potem 2 lekkie serie pierwszego ćwiczenia. Zostaw 1–2 powtórzenia zapasu.<div class="row" style="margin-top:10px"><button onclick="rest(90)">Przerwa 90 s</button><button onclick="rest(150)">Przerwa 150 s</button><span id="tm" style="flex:none">0</span></div></div>`;
-w.e.forEach(x=>{const la=lf(x[0]),top=+x[2].split('-')[1];
+if(w){h+=`<div class="card"><b>Rozgrzewka:</b> 5–8 min lekko na rowerze, potem 2 lekkie serie pierwszego ćwiczenia. Zostaw 1–2 powtórzenia zapasu.<label style="display:block;margin-top:10px">Przerwa po każdej serii (włącza się sama)<select onchange="S.rs=+this.value;save()">${[60,90,120,180,240].map(v=>`<option value="${v}"${v===rs()?' selected':''}>${v} s</option>`).join('')}</select></label></div>`;
+exs(k,sd).forEach((x,i)=>{const la=lf(x[0]),top=+String(x[2]).split('-')[1];
 const hn=la&&la.length?(la.every(s=>s[1]>=top)?`<div class="hint">Wszystkie serie na ${top}+ powt. Dołóż 2,5 kg.</div>`:`<div class="mut">Ostatnio: ${la.map(s=>s[0]+'×'+s[1]).join(', ')}</div>`):'';
-let r='';for(let j=0;j<x[1];j++){const cv=cur&&cur.ex[x[0]]&&cur.ex[x[0]][j];r+=`<div class="set" data-n="${x[0]}"><span>${j+1}</span><input type="number" min="0" inputmode="decimal" value="${cv&&cv[0]||''}" placeholder="${la&&la[j]?la[j][0]+' kg':'kg'}"><input type="number" min="0" inputmode="numeric" value="${cv&&cv[1]||''}" placeholder="${la&&la[j]?la[j][1]+' powt.':x[2]+' powt.'}"></div>`}
-h+=`<div class="card"><h2>${x[0]}</h2><div class="mut">${x[3]}, ${x[1]} serie po ${x[2]}</div>${hn}${r}</div>`});
-return h+`<div class="card"><h2>Cardio po treningu, min. 30 min</h2><p>Bieżnia: nachylenie 8–12%, 4,5–5,5 km/h, albo rower. Tempo spokojne, tak żebyś mógł mówić krótkimi zdaniami. Piszczele bolą? Zwolnij.</p><label>Ile minut zrobiłeś<input id="cm" type="number" min="0" inputmode="numeric" value="${cur&&cur.c||''}" placeholder="30"></label></div>
-<button class="p" style="width:100%" onclick="saveS('${k}')">Zapisz trening</button>
-<p class="mut">Gdy zrobisz górną liczbę powtórzeń we wszystkich seriach, dołóż 2,5 kg. Przerwy: 2–3 min przy ciężkich ćwiczeniach, 60–90 s przy izolowanych.</p>`}
+let r='';for(let j=0;j<x[1];j++){const cv=cur&&cur.ex[x[0]]&&cur.ex[x[0]][j];r+=`<div class="set" data-n="${x[0]}"><span>${j+1}</span><input type="number" min="0" inputmode="decimal" onchange="au(this)" value="${cv&&cv[0]||''}" placeholder="${la&&la[j]?la[j][0]+' kg':'kg'}"><input type="number" min="0" inputmode="numeric" onchange="au(this)" value="${cv&&cv[1]||''}" placeholder="${la&&la[j]?la[j][1]+' powt.':x[2]+' powt.'}"></div>`}
+h+=`<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="flex:3"><h2>${x[0]}</h2><div class="mut">${EG[x[0]]||''}, ${x[1]} serie po ${x[2]}</div></div><button style="flex:none" onclick="opn('sw',${i})">Zmień</button></div>${hn}${r}<div class="row" style="margin-top:8px"><button onclick="ss(${i},1)">+ seria</button><button onclick="ss(${i},-1)">− seria</button><button onclick="rm(${i})">Usuń</button></div></div>`});
+h+=`<div class="row"><button class="p" onclick="opn('add',0)">+ Dodaj ćwiczenie</button><button onclick="tplS()">Zapisz jako szablon</button>${S.dx[sd]?'<button onclick="tplR()">Przywróć plan</button>':''}</div>`}
+return h+`<div class="card" style="margin-top:12px"><h2>Cardio${w?' po treningu':' w dzień wolny'}, min. 30 min</h2><p>Bieżnia: nachylenie 8–12%, 4,5–5,5 km/h, albo rower. Tempo spokojne, tak żebyś mógł mówić krótkimi zdaniami. Piszczele bolą? Zwolnij.</p><label>Ile minut zrobiłeś<input id="cm" type="number" min="0" inputmode="numeric" value="${cur&&cur.c||''}" placeholder="30"></label></div>
+<button class="p" style="width:100%" onclick="saveS('${k}')">${w?'Zapisz trening':'Zapisz cardio'}</button>${w?'<p class="mut">Gdy zrobisz górną liczbę powtórzeń we wszystkich seriach, dołóż 2,5 kg.</p>':''}`}
 function vPg(){const wa=add(TD(),-6),av=(a,b)=>{const q=S.w.filter(x=>x.d>=add(TD(),-a)&&x.d<=add(TD(),-b));return q.length?q.reduce((s,x)=>s+x.w,0)/q.length:null};
 const a7=av(6,0),p7=av(13,7),f=S.w[0],l=S.w[S.w.length-1],sg=n=>(n>0?'+':'')+n.toFixed(1),str=S.ses.filter(s=>WK[s.k]),
 mc=(t,key)=>{const p=S.w.filter(x=>x[key]).map(x=>[lbl(x.d),x[key]]);return p.length?`<div class="card"><h2>${t}</h2>${lc(p)}</div>`:''};
@@ -142,7 +221,7 @@ ${mc('Tkanka tłuszczowa (%)','f')}${mc('Mięśnie (%)','m')}${mc('Talia (cm)','
 <h2 style="margin:20px 2px 0">Siła według partii</h2><p class="mut" style="margin:4px 2px">Wykres to średnia siła ćwiczeń danej partii, gdzie 100 oznacza Twój pierwszy zapis. Pod spodem najlepsza seria na starcie i teraz.</p>
 ${GR.map(g=>{const o=gs(g),n=o.pts.length?o.pts[o.pts.length-1][1]:0;return `<div class="card"><h2>${g}</h2>${lc(o.pts)}${n?`<p class="mut">Teraz: <b>${n.toFixed(0)}</b> z 100 na starcie.</p>`:''}${o.ns.filter(x=>o.last[x]).map(x=>{const c=o.last[x][0]/o.base[x][0]*100-100;return `<div class="ex"><span style="flex:3">${x}</span><span class="mut" style="flex:2">${o.base[x][1]} → ${o.last[x][1]}</span><b class="${c>=0?'cc':'cw'}" style="flex:1;text-align:right">${c>=0?'▲':'▼'}${Math.abs(c).toFixed(0)}%</b></div>`}).join('')}</div>`}).join('')}
 <div class="card"><h2>Kopia zapasowa</h2><p class="mut">Dane są tylko w tej przeglądarce. Safari i ikona na ekranie głównym mają osobne dane, więc używaj jednego i raz w tygodniu skopiuj kopię do notatek.</p><textarea id="bk" rows="3" placeholder="Wklej tu kopię, aby wczytać"></textarea><div class="row" style="margin-top:8px"><button onclick="ex()">Skopiuj kopię</button><button onclick="im()">Wczytaj kopię</button></div></div>`}
-function R(){$('#app').innerHTML=(LS?'':'<div class="card">Tryb prywatny: dane znikną po zamknięciu karty. Zrób kopię w zakładce Postęp.</div>')+{dz:vDz,tr:vTr,pg:vPg}[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-function go(t){if(!ok())return;tab=t;R();window.scrollTo(0,0)}
+function R(){$('#app').innerHTML=(LS?'':'<div class="card">Tryb prywatny: dane znikną po zamknięciu karty. Zrób kopię w zakładce Postęp.</div>')+{dz:vDz,tr:vTr,lb:vLb,pg:vPg}[tab]();$('#pk').style.display=pm?'block':'none';$('#pk').innerHTML=pm?pkH():'';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+function go(t){if(!ok())return;pm=null;tab=t;R();window.scrollTo(0,0)}
 R();
 </script></body></html>
